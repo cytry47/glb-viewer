@@ -1,0 +1,46 @@
+{
+ "port": 4232,
+ "marks": ".cache/marks.json",
+ "roots": [
+  {
+   "id": "pc",
+   "name": "This PC",
+   "dir": "C:/path/to/models"
+  }
+ ],
+ "games": [
+  {
+   "id": "den",
+   "name": "Den"
+  },
+  {
+   "id": "lps",
+   "name": "LPS"
+  },
+  {
+   "id": "other",
+   "name": "Other game"
+  },
+  {
+   "id": "maybe",
+   "name": "Maybe"
+  }
+ ],
+ "wardrobe": null,
+ "collections": [
+  {
+   "id": "example",
+   "name": "Example",
+   "root": "pc",
+   "path": "example/",
+   "merge": true
+  },
+  {
+   "id": "other",
+   "name": "Other",
+   "root": "pc",
+   "path": ""
+  }
+ ],
+ "pup": ""
+}

@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Worn view</title><link rel="icon" href="data:,">
+<script type="importmap">{ "imports": {
+  "@pupkins/create/avatars": "/node_modules/@pupkins/create/avatars.js",
+  "three": "/node_modules/@pupkins/create/three/three.module.js",
+  "three/addons/": "/node_modules/@pupkins/create/three/addons/" } }</script>
+<link rel="stylesheet" href="./worn.css"></head><body>
+<canvas id="cv"></canvas>
+<main id="pups"></main>
+<p id="say" role="status">Loading</p>
+<nav id="tools">
+  <span class="seg"><button data-move="stand" class="on">Stand</button><button data-move="run">Run</button></span>
+  <span class="seg"><button data-turn="front" class="on">Front</button><button data-turn="back">Back</button></span>
+  <button id="all" hidden>All six</button>
+</nav>
+<script type="module" src="./worn.js"></script></body></html>

@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Asset Library</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23574a8c'/><circle cx='10' cy='13' r='3' fill='%23ffd76a'/><circle cx='16' cy='10' r='3' fill='%23ffd76a'/><circle cx='22' cy='13' r='3' fill='%23ffd76a'/><ellipse cx='16' cy='20.500' rx='6' ry='5' fill='%23ffd76a'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<header><button id="home" class="brand">Asset Library</button>
+<label class="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="m13 13 4.500 4.500"/></svg><input id="q" type="search" placeholder="Search models" autocomplete="off" aria-label="Search models"></label>
+<select id="sort" aria-label="Order"><option value="new">Newest first</option><option value="name">A to Z</option><option value="big">Most triangles</option></select></header>
+<nav id="cols" aria-label="Collections"></nav>
+<main id="main"><div id="chips"></div><div id="list"></div></main>
+<aside id="view" aria-label="Model"><div id="box"><div id="stage"><canvas id="cv"></canvas><img id="worn" alt="" hidden><div id="load"></div><div id="pair" hidden></div></div><div id="tools" role="toolbar" aria-label="View"></div></div>
+<nav id="walk"><button id="close">‹ All models</button><button id="prev" aria-label="Previous model">‹</button><button id="next" aria-label="Next model">›</button></nav>
+<div id="info"></div></aside>
+<div id="toast" role="status"></div>
+<script src="toon_look.js"></script><script type="module" src="app.js"></script></body></html>

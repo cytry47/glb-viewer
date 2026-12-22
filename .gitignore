@@ -2,3 +2,8 @@ mock/
 __pycache__/
 # screenshots show third-party assets; keep local
 docs/proof/
+
+# PC library: folder names, marks and pictures stay on this machine
+pc/roots.json
+pc/.cache/
+pc/shoot.py

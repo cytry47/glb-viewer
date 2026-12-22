@@ -1,0 +1,4 @@
+# the kit copy, its run data and the synced cosmetics stay on this machine
+node_modules/
+.pupkins/
+client/cosmetics/
