@@ -4,9 +4,9 @@ const el = (t, a = {}, ...k) => { const e = Object.assign(document.createElement
 const num = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0) + 'k' : String(n);
 const mb = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 const KIND = { game: 'Game copy', master: 'Master', far: 'Far copy', old: 'Older try' };
-const SLOT = { head: 'Hats', face: 'Face', neck: 'Neck', body: 'Tops', onepiece: 'Onesies', back: 'Back', feet: 'Shoes', tail: 'Tail', hand: 'In the paw' };
+const SLOT = { head: 'Hats', face: 'Face', neck: 'Neck', body: 'Tops', legs: 'Pants and skirts', onepiece: 'Suits', back: 'Back', feet: 'Shoes', tail: 'Tail', hand: 'In the paw' };
 const label = (l, id) => l?.find(x => x.id === id)?.name || id[0].toUpperCase() + id.slice(1).replace(/_/g, ' ');
-let ix, marks = {}, cards = [], shown = [], sel = null, st = { col: 'all', cat: '', game: '', q: '', sort: 'new' };
+let ix, marks = {}, cards = [], shown = [], sel = null, st = { theme: '', col: 'all', cat: '', game: '', q: '', sort: 'new' };
 const stage = new Stage($('#cv'));
 const api = (p, o) => fetch(p, o).then(r => { if (!r.ok) throw new Error('The library server said no (' + r.status + ')'); return r.json(); });
 let tt; const toast = m => { $('#toast').textContent = m; $('#toast').className = 'on'; clearTimeout(tt); tt = setTimeout(() => $('#toast').className = '', 2600); };
@@ -15,12 +15,12 @@ let tt; const toast = m => { $('#toast').textContent = m; $('#toast').className 
 async function pull() {
   const [i, m] = await Promise.all([api('/api/index'), api('/api/marks')]); ix = i; marks = m.models; stage.pupPath = ix.pup;
   const own = w => ix.cards.find(c => c.col === 'wardrobe' && (c.files.some(f => w.master && f.p.endsWith('/cosmetics/' + w.master)) || c.name.toLowerCase() === w.name.toLowerCase())); // the model files behind a wardrobe item
-  const wear = (ix.wardrobe?.items || []).map(w => ({ id: 'wear:' + w.id, name: w.name, col: 'wardrobe', kinds: [...(w.themes || []).map(t => label(ix.wardrobe.themes, t)), SLOT[w.slot] || w.slot], wear: w, m: Date.parse(w.added) || 0, extra: [w.outfit && label(ix.wardrobe.outfits, w.outfit), ...(w.tags || [])].join(' '), pic: '/file/' + ix.wardrobe.base + w.picture, worn: ix.wardrobe.worn[w.id], files: own(w)?.files || [] }));
+  const wear = (ix.wardrobe?.items || []).map(w => ({ id: 'wear:' + w.id, name: w.name, col: 'wardrobe', kinds: [SLOT[w.slot] || w.slot], themes: (w.themes || []).map(t => label(ix.wardrobe.themes, t)), wear: w, m: Date.parse(w.added) || 0, extra: [w.outfit && label(ix.wardrobe.outfits, w.outfit), ...(w.tags || [])].join(' '), pic: '/file/' + ix.wardrobe.base + w.picture, worn: ix.wardrobe.worn[w.id], files: own(w)?.files || [] }));
   const inWear = new Set((ix.wardrobe?.items || []).map(own));
   for (const t of ix.thumbs) have.add(t);
   cards = [...wear, ...ix.cards.filter(c => !c.work && !(c.col === 'wardrobe' && inWear.has(c)))];
   for (const c of cards) c.kinds ??= [c.cat];
-  for (const c of cards) c.s = (c.name + ' ' + c.kinds.join(' ') + ' ' + (c.extra || '') + ' ' + colName(c.col) + ' ' + (c.files[0]?.p || '')).toLowerCase();
+  for (const c of cards) c.s = (c.name + ' ' + c.kinds.join(' ') + ' ' + (c.themes || []).join(' ') + ' ' + (c.extra || '') + ' ' + colName(c.col) + ' ' + (c.files[0]?.p || '')).toLowerCase();
   draw();
 }
 const colName = id => ix.collections.find(c => c.id === id)?.name || '';
@@ -28,6 +28,7 @@ const isNew = c => Date.now() - c.m < 7 * 864e5;
 function match(c, skip) {
   if (st.col && st.col !== 'all' && (st.col === 'fav' ? !marks[c.id]?.fav : st.col === 'marked' ? !marks[c.id]?.games.length : st.col === 'new' ? !isNew(c) : c.col !== st.col)) return false;
   if (st.cat && skip !== 'cat' && !c.kinds.includes(st.cat)) return false;
+  if (st.theme && skip !== 'theme' && !c.themes?.includes(st.theme)) return false;
   if (st.game && !marks[c.id]?.games.includes(st.game)) return false;
   return st.q.toLowerCase().split(/\s+/).every(w => c.s.includes(w));
 }
@@ -61,7 +62,7 @@ const go = o => { Object.assign(st, o); draw(); scrollTo(0, 0); $('#main').scrol
 function rail() {
   const n = {}; for (const c of cards) n[c.col] = (n[c.col] || 0) + 1;
   const cols = [['all', 'Everything', cards.length], ['new', 'New', cards.filter(isNew).length], ['fav', 'Favourites', cards.filter(c => marks[c.id]?.fav).length], ['marked', 'Marked', cards.filter(c => marks[c.id]?.games.length).length], ...ix.collections.filter(c => n[c.id]).map(c => [c.id, c.name, n[c.id]])];
-  $('#cols').replaceChildren(...cols.map(([id, name, k]) => el('button', { className: st.col === id ? 'on' : '', onclick: () => go({ col: id, cat: '' }) }, name, k ? el('small', { textContent: k }) : null)));
+  $('#cols').replaceChildren(...cols.map(([id, name, k]) => el('button', { className: st.col === id ? 'on' : '', onclick: () => go({ col: id, cat: '', theme: '' }) }, name, k ? el('small', { textContent: k }) : null)));
 }
 function draw() {
   const list = $('#list'), chips = $('#chips'); rail();
@@ -70,6 +71,8 @@ function draw() {
   if (cats.length > 1) chips.append(...['', ...cats].map(k => el('button', { className: 'chip' + (st.cat === k ? ' on' : ''), textContent: k || 'All kinds', onclick: () => go({ cat: k }) })));
   if ((st.col === 'marked' || st.game) && shown.length) list.append(el('div', { className: 'bar' }, shown.length + (shown.length === 1 ? ' model' : ' models'), el('button', { textContent: 'Copy this list', onclick: copyList })));
   if (shown.length) grid(shown, list); else list.append(el('p', { className: 'none', textContent: st.col === 'fav' ? 'No favourites yet. Open a model and press the heart.' : st.col === 'marked' || st.game ? 'Nothing marked here yet. Pick a model and press Den, LPS, Other game or Maybe.' : 'Nothing here matches. Try a shorter word or another collection.' }));
+  const themes = st.col === 'wardrobe' ? [...new Set(cards.filter(c => match(c, 'theme')).flatMap(c => c.themes || []))].sort() : [];
+  if (themes.length > 1 || st.theme) { const m = el('select', { id: 'theme', ariaLabel: 'Theme', onchange: e => go({ theme: e.target.value }) }, ...['', ...new Set([...themes, st.theme].filter(Boolean))].map(t => el('option', { value: t, textContent: t || 'All themes' }))); m.value = st.theme; chips.append(m); }
   chips.append(el('span', { className: 'gap' }), ...ix.games.map(g => el('button', { className: 'chip mark g-' + g.id + (st.game === g.id ? ' on' : ''), title: 'Show models marked for ' + g.name, onclick: () => go({ game: st.game === g.id ? '' : g.id }) }, el('i'), g.name)));
   if (!sel && shown.length && !phone.matches) open(shown[0]);
 }
@@ -127,7 +130,7 @@ function info(c, f) {
   const P = stage.opt.pair, pb = $('#pair'); pb.hidden = !P || !f; if (P && f) pb.replaceChildren(el('span', { textContent: P.p === f.p ? 'Now pick the model to compare' : P.name === c.name ? `${KIND[f.kind]} and ${KIND[P.kind].toLowerCase()}` : `${c.name} and ${P.name}` }), el('button', { textContent: 'Stop', onclick: () => pair(null) }));
   $('#info').replaceChildren(
     el('div', { className: 'title' }, el('h1', { textContent: c.name }), el('button', { className: 'heart' + (m.fav ? ' on' : ''), ariaLabel: 'Favourite', title: 'Favourite (F)', onclick: () => mark(c, { fav: !m.fav }) }, '♥')),
-    el('p', { className: 'where', textContent: c.wear ? [...c.kinds, c.wear.outfit && label(ix.wardrobe.outfits, c.wear.outfit) + ' outfit'].filter(Boolean).join(', ') : colName(c.col) + (colName(c.col).toLowerCase().includes(c.cat.toLowerCase()) ? '' : ', ' + c.cat.toLowerCase()) }),
+    el('p', { className: 'where', textContent: c.wear ? [...c.kinds, ...c.themes, c.wear.outfit && label(ix.wardrobe.outfits, c.wear.outfit) + ' outfit'].filter(Boolean).join(', ') : colName(c.col) + (colName(c.col).toLowerCase().includes(c.cat.toLowerCase()) ? '' : ', ' + c.cat.toLowerCase()) }),
     el('h3', { textContent: 'Goes into' }), el('div', { className: 'games' }, ...ix.games.map((g, i) => el('button', { className: 'game g-' + g.id + (m.games.includes(g.id) ? ' on' : ''), ariaPressed: m.games.includes(g.id), title: `Key ${i + 1}`, onclick: () => tog(g.id) }, el('i'), g.name))),
     !f ? el('dl', {}, fact('Triangles', num(c.wear.triangles)), fact('Size', c.wear.kb + ' KB'), fact('Fits', c.wear.classes.length + ' of 6')) : el('dl', {}, fact('Triangles', num(f.tris)), fact('File', mb(f.size)), fact('Size', dims, 'dims')),
     cl.length > 1 ? el('div', {}, el('h3', { textContent: 'Colours' }), el('div', { className: 'cols' }, ...cl.map(k => el('button', { className: hue === k.id ? 'on' : '', title: k.name, ariaLabel: k.name, style: `background:linear-gradient(135deg,${CSS.supports('color', k.main) ? k.main : '#888'} 62%,${CSS.supports('color', k.trim) ? k.trim : '#ccc'} 62%)`, onclick: () => { hue = k.id; open(c); } })))) : '',
@@ -136,7 +139,7 @@ function info(c, f) {
 }
 
 // ---------- keys and wiring ----------
-$('#q').oninput = e => { st.q = e.target.value.trim(); draw(); }; $('#sort').onchange = e => go({ sort: e.target.value }); $('#home').onclick = () => { $('#q').value = ''; go({ col: 'all', cat: '', game: '', q: '' }); };
+$('#q').oninput = e => { st.q = e.target.value.trim(); draw(); }; $('#sort').onchange = e => go({ sort: e.target.value }); $('#home').onclick = () => { $('#q').value = ''; go({ col: 'all', theme: '', cat: '', game: '', q: '' }); };
 $('#close').onclick = () => close(); $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 addEventListener('keydown', e => {
   if (/INPUT|SELECT/.test(e.target.tagName)) { if (e.key === 'Escape') e.target.blur(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;

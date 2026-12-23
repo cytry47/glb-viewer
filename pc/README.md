@@ -11,6 +11,7 @@ All our 3D models in one page. Runs only on this machine (`127.0.0.1`), needs on
 
 - `server.mjs` reads the folders and never writes to them. It writes `.cache/` (pictures, header cache) and the marks file.
 - New, changed and removed files show up by themselves. A folder marked `"stream": true` (Google Drive) is listed by name and size only.
+- `"skip": ["folder/"]` in a root leaves those folders out of the cards.
 - Cards: game copy, master, far copy and older tries of one model sit behind one card. Work-in-progress folders are hidden.
 - `worn/` = clothes on the six Pupkin classes, a Pupkins kit page started when it is first needed. The bodies come from the kit and are never saved here.
 - Keys: arrows = next / previous, `1`-`4` = mark for a game, `F` favourite, `P` pup for size, `C` compare, `W` wires, `/` search, Esc = stop comparing.

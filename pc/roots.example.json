@@ -5,7 +5,8 @@
   {
    "id": "pc",
    "name": "This PC",
-   "dir": "C:/path/to/models"
+   "dir": "C:/path/to/models",
+   "skip": []
   }
  ],
  "games": [

@@ -67,7 +67,7 @@ let last = ''; let index = { cards: [], roots: [], at: 0 }, first; const ready =
 async function build() {
   const t = Date.now(), cards = new Map(), seen = new Set(), roots = [];
   for (const r of Object.values(ROOTS)) {
-    const on = fs.existsSync(r.dir), files = on ? walk(r.dir) : [];
+    const on = fs.existsSync(r.dir), files = on ? walk(r.dir).filter(f => !(r.skip || []).some(x => f.rel.startsWith(x))) : [];
     roots.push({ id: r.id, name: r.name, on, files: files.length });
     let i = 0; const heavy = r.stream; // streamed folders (Drive): names and sizes only, nothing is pulled down
     await Promise.all(Array.from({ length: 16 }, async () => { while (i < files.length) { const f = files[i++]; f.h = heavy ? {} : await head(f.abs, f.size, f.m); } }));

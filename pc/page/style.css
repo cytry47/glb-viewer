@@ -15,6 +15,7 @@ select{background:var(--panel);border:0;border-radius:99px;height:46px;padding:0
 #cols{display:flex;gap:4px;padding:0 24px 10px;overflow-x:auto;scrollbar-width:none}#cols button{white-space:nowrap;padding:9px 16px;border-radius:99px}#cols button:hover{background:var(--panel)}#cols .on,#cols .on:hover{background:var(--ink);color:var(--bg)}
 #main{padding:6px 28px 60px}#chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}.gap{flex:1}
 .chip{padding:6px 13px;border-radius:99px;color:var(--soft);font-size:15px}.chip:hover{color:var(--ink)}.chip.on{background:var(--panel);color:var(--ink)}
+#theme{height:34px;font-size:15px;flex:none}
 .mark{display:flex;align-items:center;gap:7px}.mark i,.game i,.dots i{width:11px;height:11px;border-radius:50%;background:var(--g);flex:none}.mark.on{background:var(--g);color:#fff}.mark.on i{background:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:18px 14px}
 .card{position:relative;text-align:left;display:block;min-width:0}.pic{display:block;aspect-ratio:1;border-radius:22px;background:var(--pic);overflow:hidden;transition:transform .16s}
